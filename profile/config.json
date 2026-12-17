@@ -1,7 +1,7 @@
 {
   "username": "JPauloNGA",
   "shortName": "Paulo",
-  "role": "Pesquisador de LLMs locais e sistemas de agentes em hardware limitado",
+  "role": "Desenvolvedor e entusiasta de IA local",
   "location": "Brasil",
   "about": [
     { "message": "orquestrando modelos pequenos com roteamento, cache e RAG", "date": "today" },

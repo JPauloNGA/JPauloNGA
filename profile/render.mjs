@@ -1,4 +1,4 @@
-﻿import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 import * as si from 'simple-icons';
 import subsetFont from 'subset-font';
@@ -126,16 +126,21 @@ async function headerCard(mode) {
     const i = y*40+x;
     sq += `<rect class="h${i}" x="${ox+x*(cell+gap)}" y="${oy+y*(cell+gap)}" width="${cell}" height="${cell}" rx="1.5" fill="${fill}"/>`;
   }
-  // nome pixel 5x7 à direita
+  // nome pixel 5x7 à direita, centralizado no espaço disponível (x de ~340 a 1250)
   const name = cfg.shortName.toUpperCase().slice(0,8);
-  const pcell = 9, pgap = 1, py0 = 70; let px0 = 520;
-  let nameSq = '', idx = 0, letters = '';
+  const pcell = 11, pgap = 2;
+  const cols = name.length * 5 + (name.length - 1) * 1; // 5 colunas + 1 de espaço entre letras
+  const gridW = cols * (pcell + pgap);
+  const areaX = 340, areaW = 1250 - 340;
+  let px0 = Math.round(areaX + (areaW - gridW) / 2);
+  const py0 = 110;
+  let nameSq = '', idx = 0;
   for (const ch of name) {
     const g = FONT5X7[ch] || FONT5X7[' '];
     for (let r=0;r<7;r++) for (let cc=0;cc<5;cc++) {
       const on = g[r][cc] === '1';
       const fill = on ? c.sq[4] : c.sq[0];
-      nameSq += `<rect class="n${idx}" x="${px0+cc*(pcell+pgap)}" y="${py0+r*(pcell+pgap)}" width="${pcell}" height="${pcell}" rx="1.5" fill="${fill}"/>`;
+      nameSq += `<rect class="n${idx}" x="${px0+cc*(pcell+pgap)}" y="${py0+r*(pcell+pgap)}" width="${pcell}" height="${pcell}" rx="2" fill="${fill}"/>`;
       idx++;
     }
     px0 += 6*(pcell+pgap);
@@ -202,8 +207,11 @@ async function stackCard(mode) {
     const x = x0 + col*(tile+gap), y = y0 + row*(tile+gap);
     const slug = t.toLowerCase().replace(/[^a-z0-9]/g,'');
     const icon = Object.values(si).find(s => s.slug === slug || s.title.toLowerCase() === t.toLowerCase());
-    const path = icon ? `<path d="${icon.path}" fill="${c.text}" transform="translate(${x+25},${y+18}) scale(2.2)"/>` : `<rect x="${x+30}" y="${y+20}" width="70" height="50" fill="none" stroke="${c.text}" stroke-width="2"/>`;
-    tiles += `<g class="s${idx}"><rect x="${x}" y="${y}" width="${tile}" height="${tile}" rx="12" fill="${c.sq[0]}" stroke="${c.border}"/>${path}<text x="${x+tile/2}" y="${y+tile-14}" font-family="JB" font-size="13" fill="${c.text}" text-anchor="middle">${esc(t)}</text></g>`;
+    // ícone sempre no centro do tile (tile 130 -> centro x+65, y+55); fallback é um quadrado centrado
+    const iconSvg = icon
+      ? `<path d="${icon.path}" fill="${c.text}" transform="translate(${x + tile/2 - 24}, ${y + 30}) scale(2.0)"/>`
+      : `<rect x="${x + tile/2 - 26}" y="${y + 28}" width="52" height="52" rx="6" fill="none" stroke="${c.text}" stroke-width="3"/>`;
+    tiles += `<g class="s${idx}"><rect x="${x}" y="${y}" width="${tile}" height="${tile}" rx="12" fill="${c.sq[0]}" stroke="${c.border}"/>${iconSvg}<text x="${x+tile/2}" y="${y+tile-16}" font-family="JB" font-size="13" fill="${c.text}" text-anchor="middle">${esc(t)}</text></g>`;
     idx++;
   });
   const delays = tools.map((_,i)=> (i*0.25).toFixed(2));
@@ -306,7 +314,6 @@ async function streakCard(mode) {
       days.push({ date: d.toISOString().slice(0,10), contributionCount: (i%7===0?3:i%3===0?1:0) });
     }
   }
-  // maior streak
   let best = 0, cur = 0, bestStart = 0, curStart = 0;
   days.forEach((d,i)=>{
     if (d.contributionCount>0) { if (cur===0) curStart=i; cur++; if (cur>best) { best=cur; bestStart=curStart; } }
@@ -326,18 +333,18 @@ async function streakCard(mode) {
   const css = animCss('k', 13, delays, days.length);
   const total = days.reduce((a,d)=>a+d.contributionCount,0);
   const fontB64 = await getFontB64('Streak total current longest Sample data 0123456789', 400);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="260" viewBox="0 0 1280 260" role="img" aria-label="Streak">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="Streak">
 <defs><style>@font-face{font-family:'JB';src:url(data:font/woff2;base64,${fontB64}) format('woff2')}${css}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style></defs>
-<rect width="1280" height="260" fill="${c.card}" stroke="${c.border}" rx="18"/>
+<rect width="1280" height="300" fill="${c.card}" stroke="${c.border}" rx="18"/>
 <text x="30" y="40" font-family="JB" font-size="14" fill="${c.sub}">Streak</text>
 ${grid}
 <text x="820" y="110" font-family="JB" font-size="14" fill="${c.sub}">total</text>
-<text x="820" y="135" font-family="JB" font-size="24" fill="${c.text}">${total}</text>
-<text x="820" y="175" font-family="JB" font-size="14" fill="${c.sub}">current streak</text>
-<text x="820" y="200" font-family="JB" font-size="24" fill="${c.text}">${cur}</text>
-<text x="820" y="240" font-family="JB" font-size="14" fill="${c.sub}">longest streak</text>
-<text x="820" y="265" font-family="JB" font-size="24" fill="${c.text}">${best}</text>
-${SAMPLE?'<text x="1250" y="240" font-family="JB" font-size="12" fill="'+c.sub+'" text-anchor="end">Sample data</text>':''}
+<text x="820" y="140" font-family="JB" font-size="26" fill="${c.text}">${total}</text>
+<text x="820" y="185" font-family="JB" font-size="14" fill="${c.sub}">current streak</text>
+<text x="820" y="215" font-family="JB" font-size="26" fill="${c.text}">${cur}</text>
+<text x="820" y="260" font-family="JB" font-size="14" fill="${c.sub}">longest streak</text>
+<text x="820" y="290" font-family="JB" font-size="26" fill="${c.text}">${best}</text>
+${SAMPLE?'<text x="1250" y="270" font-family="JB" font-size="12" fill="'+c.sub+'" text-anchor="end">Sample data</text>':''}
 </svg>`;
 }
 
