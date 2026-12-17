@@ -10,10 +10,10 @@ const SAMPLE = !gh;
 
 // Paleta (light / dark)
 const C = {
-  light: { card:'#FBF3EC', border:'#EAD3CC', text:'#1E0B0C', sub:'#7A5E5A',
-           sq:['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10'] },
-  dark:  { card:'#140A0B', border:'#2E1A1C', text:'#FBF3EC', sub:'#A98F8B',
-           sq:['#24100F','#5A0D12','#9A1218','#E1141A','#FF5A5E'] }
+  light: { card:'#F7F9FC', border:'#DCE3EE', text:'#141A24', sub:'#5E6B80',
+           sq:['#E6ECF5','#B9C7DC','#7D96BD','#3E6BA8','#1F3F73'] },
+  dark:  { card:'#0E131B', border:'#243041', text:'#EAF0F8', sub:'#8FA0B8',
+           sq:['#1A2330','#2E4059','#4A6891','#7FA6D9','#C4DCF7'] }
 };
 
 // Fonte JetBrains Mono via subset-font (baixa uma vez do Google Fonts)
@@ -42,7 +42,7 @@ function shortHash(s) {
   return (h >>> 0).toString(16).padStart(8,'0').slice(0,7);
 }
 
-// Animação CSS padrão: build, hold, clear, build (10-14s)
+// AnimaÃƒÂ§ÃƒÂ£o CSS padrÃƒÂ£o: build, hold, clear, build (10-14s)
 function animCss(prefix, dur, delays, n) {
   let css = `@keyframes ${prefix}In{0%{opacity:0;transform:scale(.4)}6%{opacity:1;transform:scale(1)}` +
             `86%{opacity:1;transform:scale(1)}92%{opacity:0;transform:scale(.4)}100%{opacity:0;transform:scale(.4)}}`;
@@ -52,7 +52,7 @@ function animCss(prefix, dur, delays, n) {
   return css;
 }
 
-// Lê avatar.jpg e devolve matriz 40x40 de índices de sombra (0=empty .. 4=full)
+// LÃƒÂª avatar.jpg e devolve matriz 40x40 de ÃƒÂ­ndices de sombra (0=empty .. 4=full)
 async function avatarGrid(size=40) {
   const img = sharp('profile/avatar.jpg').resize(size, size, { fit:'cover' }).grayscale().extractChannel(0);
   const { data } = await img.raw().toBuffer({ resolveWithObject: true });
@@ -73,7 +73,7 @@ async function avatarGrid(size=40) {
   return grid;
 }
 
-// Fonte pixel 5x7 para o nome (A-Z, 0-9, espaço) — simples mapa
+// Fonte pixel 5x7 para o nome (A-Z, 0-9, espaÃƒÂ§o) Ã¢â‚¬â€ simples mapa
 const FONT5X7 = {
   A:['01110','10001','10001','11111','10001','10001','10001'],
   B:['11110','10001','10001','11110','10001','10001','11110'],
@@ -126,10 +126,10 @@ async function headerCard(mode) {
     const i = y*40+x;
     sq += `<rect class="h${i}" x="${ox+x*(cell+gap)}" y="${oy+y*(cell+gap)}" width="${cell}" height="${cell}" rx="1.5" fill="${fill}"/>`;
   }
-  // nome pixel 5x7 à direita, centralizado no espaço disponível (x de ~340 a 1250)
+  // nome pixel 5x7 ÃƒÂ  direita, centralizado no espaÃƒÂ§o disponÃƒÂ­vel (x de ~340 a 1250)
   const name = cfg.shortName.toUpperCase().slice(0,8);
   const pcell = 11, pgap = 2;
-  const cols = name.length * 5 + (name.length - 1) * 1; // 5 colunas + 1 de espaço entre letras
+  const cols = name.length * 5 + (name.length - 1) * 1; // 5 colunas + 1 de espaÃƒÂ§o entre letras
   const gridW = cols * (pcell + pgap);
   const areaX = 340, areaW = 1250 - 340;
   let px0 = Math.round(areaX + (areaW - gridW) / 2);
@@ -207,7 +207,7 @@ async function stackCard(mode) {
     const x = x0 + col*(tile+gap), y = y0 + row*(tile+gap);
     const slug = t.toLowerCase().replace(/[^a-z0-9]/g,'');
     const icon = Object.values(si).find(s => s.slug === slug || s.title.toLowerCase() === t.toLowerCase());
-    // ícone sempre no centro do tile (tile 130 -> centro x+65, y+55); fallback é um quadrado centrado
+    // ÃƒÂ­cone sempre no centro do tile (tile 130 -> centro x+65, y+55); fallback ÃƒÂ© um quadrado centrado
     const iconSvg = icon
       ? `<path d="${icon.path}" fill="${c.text}" transform="translate(${x + tile/2 - 24}, ${y + 30}) scale(2.0)"/>`
       : `<rect x="${x + tile/2 - 26}" y="${y + 28}" width="52" height="52" rx="6" fill="none" stroke="${c.text}" stroke-width="3"/>`;
@@ -319,31 +319,36 @@ async function streakCard(mode) {
     if (d.contributionCount>0) { if (cur===0) curStart=i; cur++; if (cur>best) { best=cur; bestStart=curStart; } }
     else cur=0;
   });
-  const cell = 3, gap = 0.5, x0 = 30, y0 = 70;
+  // grade maior (53 semanas x 7 dias) centralizada na metade esquerda
+  const cell = 6, gap = 1.5, y0 = 90;
+  const gridW = 53 * (cell + gap);
+  const areaX = 40, areaW = 760; // metade esquerda do card (1280)
+  const x0 = Math.round(areaX + (areaW - gridW) / 2);
   let grid = '', idx = 0;
   days.forEach((d,i)=>{
     const col = Math.floor(i/7), row = i%7;
     const x = x0 + col*(cell+gap), y = y0 + row*(cell+gap);
     const isBest = i>=bestStart && i<bestStart+best;
     const fill = d.contributionCount>0 ? c.sq[isBest?4:3] : c.sq[0];
-    grid += `<rect class="k${idx}" x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${fill}"/>`;
+    grid += `<rect class="k${idx}" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="1" fill="${fill}"/>`;
     idx++;
   });
   const delays = Array.from({length:days.length},(_,i)=> (i*0.004).toFixed(3));
   const css = animCss('k', 13, delays, days.length);
   const total = days.reduce((a,d)=>a+d.contributionCount,0);
   const fontB64 = await getFontB64('Streak total current longest Sample data 0123456789', 400);
+  // números na metade direita, alinhados a partir de x=860
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="Streak">
 <defs><style>@font-face{font-family:'JB';src:url(data:font/woff2;base64,${fontB64}) format('woff2')}${css}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style></defs>
 <rect width="1280" height="300" fill="${c.card}" stroke="${c.border}" rx="18"/>
 <text x="30" y="40" font-family="JB" font-size="14" fill="${c.sub}">Streak</text>
 ${grid}
-<text x="820" y="110" font-family="JB" font-size="14" fill="${c.sub}">total</text>
-<text x="820" y="140" font-family="JB" font-size="26" fill="${c.text}">${total}</text>
-<text x="820" y="185" font-family="JB" font-size="14" fill="${c.sub}">current streak</text>
-<text x="820" y="215" font-family="JB" font-size="26" fill="${c.text}">${cur}</text>
-<text x="820" y="260" font-family="JB" font-size="14" fill="${c.sub}">longest streak</text>
-<text x="820" y="290" font-family="JB" font-size="26" fill="${c.text}">${best}</text>
+<text x="860" y="110" font-family="JB" font-size="14" fill="${c.sub}">total</text>
+<text x="860" y="140" font-family="JB" font-size="28" fill="${c.text}">${total}</text>
+<text x="860" y="185" font-family="JB" font-size="14" fill="${c.sub}">current streak</text>
+<text x="860" y="215" font-family="JB" font-size="28" fill="${c.text}">${cur}</text>
+<text x="860" y="260" font-family="JB" font-size="14" fill="${c.sub}">longest streak</text>
+<text x="860" y="290" font-family="JB" font-size="28" fill="${c.text}">${best}</text>
 ${SAMPLE?'<text x="1250" y="270" font-family="JB" font-size="12" fill="'+c.sub+'" text-anchor="end">Sample data</text>':''}
 </svg>`;
 }
