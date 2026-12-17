@@ -42,7 +42,7 @@ function shortHash(s) {
   return (h >>> 0).toString(16).padStart(8,'0').slice(0,7);
 }
 
-// AnimaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o CSS padrÃƒÆ’Ã‚Â£o: build, hold, clear, build (10-14s)
+// AnimaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o CSS padrÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o: build, hold, clear, build (10-14s)
 function animCss(prefix, dur, delays, n) {
   let css = `@keyframes ${prefix}In{0%{opacity:0;transform:scale(.4)}6%{opacity:1;transform:scale(1)}` +
             `86%{opacity:1;transform:scale(1)}92%{opacity:0;transform:scale(.4)}100%{opacity:0;transform:scale(.4)}}`;
@@ -52,7 +52,7 @@ function animCss(prefix, dur, delays, n) {
   return css;
 }
 
-// LÃƒÆ’Ã‚Âª avatar.jpg e devolve matriz 40x40 de ÃƒÆ’Ã‚Â­ndices de sombra (0=empty .. 4=full)
+// LÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âª avatar.jpg e devolve matriz 40x40 de ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­ndices de sombra (0=empty .. 4=full)
 async function avatarGrid(size=40) {
   const img = sharp('profile/avatar.jpg').resize(size, size, { fit:'cover' }).grayscale().extractChannel(0);
   const { data } = await img.raw().toBuffer({ resolveWithObject: true });
@@ -73,7 +73,7 @@ async function avatarGrid(size=40) {
   return grid;
 }
 
-// Fonte pixel 5x7 para o nome (A-Z, 0-9, espaÃƒÆ’Ã‚Â§o) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â simples mapa
+// Fonte pixel 5x7 para o nome (A-Z, 0-9, espaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o) ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â simples mapa
 const FONT5X7 = {
   A:['01110','10001','10001','11111','10001','10001','10001'],
   B:['11110','10001','10001','11110','10001','10001','11110'],
@@ -126,10 +126,10 @@ async function headerCard(mode) {
     const i = y*40+x;
     sq += `<rect class="h${i}" x="${ox+x*(cell+gap)}" y="${oy+y*(cell+gap)}" width="${cell}" height="${cell}" rx="1.5" fill="${fill}"/>`;
   }
-  // nome pixel 5x7 ÃƒÆ’Ã‚Â  direita, centralizado no espaÃƒÆ’Ã‚Â§o disponÃƒÆ’Ã‚Â­vel (x de ~340 a 1250)
+  // nome pixel 5x7 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â  direita, centralizado no espaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o disponÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­vel (x de ~340 a 1250)
   const name = cfg.shortName.toUpperCase().slice(0,8);
   const pcell = 11, pgap = 2;
-  const cols = name.length * 5 + (name.length - 1) * 1; // 5 colunas + 1 de espaÃƒÆ’Ã‚Â§o entre letras
+  const cols = name.length * 5 + (name.length - 1) * 1; // 5 colunas + 1 de espaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o entre letras
   const gridW = cols * (pcell + pgap);
   const areaX = 340, areaW = 1250 - 340;
   let px0 = Math.round(areaX + (areaW - gridW) / 2);
@@ -207,7 +207,7 @@ async function stackCard(mode) {
     const x = x0 + col*(tile+gap), y = y0 + row*(tile+gap);
     const slug = t.toLowerCase().replace(/[^a-z0-9]/g,'');
     const icon = Object.values(si).find(s => s.slug === slug || s.title.toLowerCase() === t.toLowerCase());
-    // ÃƒÆ’Ã‚Â­cone sempre no centro do tile (tile 130 -> centro x+65, y+55); fallback ÃƒÆ’Ã‚Â© um quadrado centrado
+    // ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­cone sempre no centro do tile (tile 130 -> centro x+65, y+55); fallback ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© um quadrado centrado
     const iconSvg = icon
       ? `<path d="${icon.path}" fill="${c.text}" transform="translate(${x + tile/2 - 24}, ${y + 30}) scale(2.0)"/>`
       : `<rect x="${x + tile/2 - 26}" y="${y + 28}" width="52" height="52" rx="6" fill="none" stroke="${c.text}" stroke-width="3"/>`;
@@ -319,11 +319,10 @@ async function streakCard(mode) {
     if (d.contributionCount>0) { if (cur===0) curStart=i; cur++; if (cur>best) { best=cur; bestStart=curStart; } }
     else cur=0;
   });
-  // grade grande (53 semanas x 7 dias) centralizada na metade esquerda
-  const cell = 9, gap = 2, y0 = 90;
-  const gridW = 53 * (cell + gap);
-  const areaX = 30, areaW = 700;
-  const x0 = Math.round(areaX + (areaW - gridW) / 2);
+  // grade centralizada no card inteiro, maior
+  const cell = 12, gap = 2, y0 = 70;
+  const gridW = 53 * (cell + gap);              // 742
+  const x0 = Math.round((1280 - gridW) / 2);    // 269
   let grid = '', idx = 0;
   days.forEach((d,i)=>{
     const col = Math.floor(i/7), row = i%7;
@@ -337,18 +336,25 @@ async function streakCard(mode) {
   const css = animCss('k', 13, delays, days.length);
   const total = days.reduce((a,d)=>a+d.contributionCount,0);
   const fontB64 = await getFontB64('Streak total current longest Sample data 0123456789', 400);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="Streak">
+  // números centralizados sob a grade, em 3 colunas equidistantes
+  const colX = [
+    Math.round(x0 + gridW * 0.18),
+    Math.round(x0 + gridW * 0.50),
+    Math.round(x0 + gridW * 0.82)
+  ];
+  const numY = 220;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Streak">
 <defs><style>@font-face{font-family:'JB';src:url(data:font/woff2;base64,${fontB64}) format('woff2')}${css}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style></defs>
-<rect width="1280" height="300" fill="${c.card}" stroke="${c.border}" rx="18"/>
+<rect width="1280" height="320" fill="${c.card}" stroke="${c.border}" rx="18"/>
 <text x="30" y="40" font-family="JB" font-size="14" fill="${c.sub}">Streak</text>
 ${grid}
-<text x="760" y="110" font-family="JB" font-size="16" fill="${c.sub}">total</text>
-<text x="760" y="145" font-family="JB" font-size="32" fill="${c.text}">${total}</text>
-<text x="760" y="190" font-family="JB" font-size="16" fill="${c.sub}">current streak</text>
-<text x="760" y="225" font-family="JB" font-size="32" fill="${c.text}">${cur}</text>
-<text x="760" y="260" font-family="JB" font-size="16" fill="${c.sub}">longest streak</text>
-<text x="760" y="295" font-family="JB" font-size="32" fill="${c.text}">${best}</text>
-${SAMPLE?'<text x="1250" y="270" font-family="JB" font-size="12" fill="'+c.sub+'" text-anchor="end">Sample data</text>':''}
+<text x="${colX[0]}" y="${numY}" font-family="JB" font-size="14" fill="${c.sub}" text-anchor="middle">total</text>
+<text x="${colX[0]}" y="${numY+34}" font-family="JB" font-size="34" fill="${c.text}" text-anchor="middle">${total}</text>
+<text x="${colX[1]}" y="${numY}" font-family="JB" font-size="14" fill="${c.sub}" text-anchor="middle">current streak</text>
+<text x="${colX[1]}" y="${numY+34}" font-family="JB" font-size="34" fill="${c.text}" text-anchor="middle">${cur}</text>
+<text x="${colX[2]}" y="${numY}" font-family="JB" font-size="14" fill="${c.sub}" text-anchor="middle">longest streak</text>
+<text x="${colX[2]}" y="${numY+34}" font-family="JB" font-size="34" fill="${c.text}" text-anchor="middle">${best}</text>
+${SAMPLE?'<text x="1250" y="300" font-family="JB" font-size="12" fill="'+c.sub+'" text-anchor="end">Sample data</text>':''}
 </svg>`;
 }
 
