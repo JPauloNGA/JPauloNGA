@@ -54,7 +54,7 @@ function animCss(prefix, dur, delays, n) {
 
 // Lê avatar.jpg e devolve matriz 40x40 de índices de sombra (0=empty .. 4=full)
 async function avatarGrid(size=40) {
-  const img = sharp('profile/avatar.jpg').resize(size, size, { fit:'cover' }).grayscale();
+  const img = sharp('profile/avatar.jpg').resize(size, size, { fit:'cover' }).grayscale().extractChannel(0);
   const { data } = await img.raw().toBuffer({ resolveWithObject: true });
   const grid = [];
   for (let y=0;y<size;y++) {
@@ -425,9 +425,7 @@ const linkEntries = [['github','GitHub'],['instagram','Instagram'],['linkedin','
 const linkButtons = linkEntries.map(([k,l],i)=>
   `<a href="${esc(cfg.links[k])}">${pic('link'+(i+1), l, '23%')}</a>`).join('\n');
 
-const readme = `# ${esc(cfg.shortName)}
-
-${pic('header', cfg.shortName + ' header')}
+const readme = `${pic('header', cfg.shortName + ' header')}
 
 ${pic('about', 'About')}
 
