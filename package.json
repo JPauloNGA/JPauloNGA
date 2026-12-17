@@ -1,0 +1,15 @@
+﻿{
+  "name": "jpaulonga-profile",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "fetch": "node profile/fetch.mjs",
+    "render": "node profile/render.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.33.5",
+    "simple-icons": "13.21.0",
+    "subset-font": "2.0.0"
+  }
+}

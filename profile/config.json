@@ -1,0 +1,25 @@
+﻿{
+  "username": "JPauloNGA",
+  "shortName": "JPaulo",
+  "role": "<SEU ROLE>",
+  "location": "<SUA CIDADE, PAÍS>",
+  "about": [
+    { "message": "<o que está construindo agora>", "date": "today" },
+    { "message": "<o que está aprendendo esta semana>", "date": "this week" },
+    { "message": "<algo que entregou no mês passado>", "date": "last month" },
+    { "message": "<quando começou>", "date": "2024" }
+  ],
+  "stack": ["<tool1>", "<tool2>", "<tool3>", "<tool4>", "<tool5>", "<tool6>", "<tool7>", "<tool8>"],
+  "projects": [
+    { "name": "<repo1>", "link": "https://github.com/JPauloNGA/<repo1>", "description": "<uma frase>", "language": "<lang>", "tags": ["<tag1>", "<tag2>"] },
+    { "name": "<repo2>", "link": "https://github.com/JPauloNGA/<repo2>", "description": "<uma frase>", "language": "<lang>", "tags": ["<tag1>", "<tag2>"] },
+    { "name": "<repo3>", "link": "https://github.com/JPauloNGA/<repo3>", "description": "<uma frase>", "language": "<lang>", "tags": ["<tag1>", "<tag2>"] },
+    { "name": "<repo4>", "link": "https://github.com/JPauloNGA/<repo4>", "description": "<uma frase>", "language": "<lang>", "tags": ["<tag1>", "<tag2>"] }
+  ],
+  "links": {
+    "instagram": "https://instagram.com/<seu>",
+    "github": "https://github.com/JPauloNGA",
+    "linkedin": "https://linkedin.com/in/<seu>",
+    "email": "mailto:<seu@email>"
+  }
+}
