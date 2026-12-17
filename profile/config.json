@@ -9,7 +9,7 @@
     { "message": "publiquei o small-model-orchestration", "date": "last month" },
     { "message": "comecei o llm_study", "date": "2024" }
   ],
-  "stack": ["Python", "Ollama", "Qwen", "Llama", "Mistral", "RAG", "Docker", "Linux"],
+  "stack": ["Python", "Ollama", "Docker", "Linux", "Git", "GitHub", "PyTorch", "Hugging Face"],
   "projects": [
     { "name": "small-model-orchestration", "link": "https://github.com/JPauloNGA/small-model-orchestration", "description": "Orquestracao de modelos pequenos: roteamento, cache, RAG e especialistas em hardware de 2016.", "language": "Python", "tags": ["llm", "agents"] },
     { "name": "llm-dialogue-lab", "link": "https://github.com/JPauloNGA/llm-dialogue-lab", "description": "Dialogo adversarial entre dois modelos 3B para testar descoberta autonoma local.", "language": "Python", "tags": ["llm", "research"] },
