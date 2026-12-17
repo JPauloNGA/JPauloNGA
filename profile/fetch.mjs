@@ -7,7 +7,22 @@ if (!token) {
   process.exit(0);
 }
 
-const query = `query($login: String!) {
+const login = process.env.GH_LOGIN || 'JPauloNGA';
+
+// Repositorios a consultar: o proprio repo de perfil + os 4 projetos do config
+let config = {};
+try {
+  config = JSON.parse((await import('node:fs/promises')).readFile('profile/config.json', 'utf8'));
+} catch {}
+// fallback: leitura sincrona simples
+import { readFileSync } from 'node:fs';
+try { config = JSON.parse(readFileSync('profile/config.json', 'utf8')); } catch {}
+
+const projectRepos = (config.projects || []).map(p => p.name).filter(Boolean);
+const repos = [login, ...projectRepos];
+
+// Query 1: dados gerais (contribuicoes, repos, followers)
+const q1 = `query($login: String!) {
   user(login: $login) {
     contributionsCollection {
       contributionCalendar {
@@ -22,18 +37,61 @@ const query = `query($login: String!) {
   }
 }`;
 
-const res = await fetch('https://api.github.com/graphql', {
-  method: 'POST',
-  headers: {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({ query, variables: { login: process.env.GH_LOGIN || 'JPauloNGA' } })
-});
-const json = await res.json();
-if (json.errors) { console.error(json.errors); process.exit(1); }
+// Query 2: ultimos commits de cada repo (defaultBranchRef)
+const q2 = `query($login: String!, $repo: String!) {
+  repository(owner: $login, name: $repo) {
+    defaultBranchRef {
+      target {
+        ... on Commit {
+          history(first: 5) {
+            nodes { messageHeadline committedDate oid }
+          }
+        }
+      }
+    }
+  }
+}`;
+
+async function gql(query, variables) {
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, variables })
+  });
+  const json = await res.json();
+  if (json.errors) { console.error(json.errors); process.exit(1); }
+  return json.data;
+}
+
+const d1 = await gql(q1, { login });
+const user = d1.user;
+
+// Busca commits de cada repo e junta numa lista unica ordenada por data
+let allCommits = [];
+for (const repo of repos) {
+  try {
+    const d2 = await gql(q2, { login, repo });
+    const nodes = d2.repository?.defaultBranchRef?.target?.history?.nodes || [];
+    for (const n of nodes) {
+      allCommits.push({
+        message: n.messageHeadline,
+        date: n.committedDate,
+        oid: n.oid.slice(0, 7),
+        repo
+      });
+    }
+  } catch (e) {
+    console.error('Repo falhou:', repo, e.message);
+  }
+}
+
+// Ordena por data desc e pega os 8 mais recentes
+allCommits.sort((a, b) => new Date(b.date) - new Date(a.date));
+allCommits = allCommits.slice(0, 8);
+
+user.recentCommits = allCommits;
 
 const out = 'profile/data/github.json';
 await mkdir(dirname(out), { recursive: true });
-await writeFile(out, JSON.stringify(json.data.user, null, 2));
-console.log('Dados salvos em', out);
+await writeFile(out, JSON.stringify(user, null, 2));
+console.log('Dados salvos em', out, '- commits:', allCommits.length);
