@@ -1,4 +1,4 @@
-﻿import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 const token = process.env.GITHUB_TOKEN;
@@ -9,17 +9,17 @@ if (!token) {
 
 const login = process.env.GH_LOGIN || 'JPauloNGA';
 
-// Repositorios a consultar: o proprio repo de perfil + os 4 projetos do config
+// Repositorios a consultar: todos os repos publicos do usuario (retornados pela q1)
+// + o proprio repo de perfil. Nao precisa listar projetos no config.json.
 let config = {};
 try {
   config = JSON.parse((await import('node:fs/promises')).readFile('profile/config.json', 'utf8'));
 } catch {}
-// fallback: leitura sincrona simples
 import { readFileSync } from 'node:fs';
 try { config = JSON.parse(readFileSync('profile/config.json', 'utf8')); } catch {}
 
-const projectRepos = (config.projects || []).map(p => p.name).filter(Boolean);
-const repos = [login, ...projectRepos];
+// repos sera preenchido depois da q1 (user.repositories.nodes)
+let repos = [];
 
 // Query 1: dados gerais (contribuicoes, repos, followers)
 const q1 = `query($login: String!) {
@@ -65,6 +65,11 @@ async function gql(query, variables) {
 
 const d1 = await gql(q1, { login });
 const user = d1.user;
+
+// Preenche repos com todos os repositorios do usuario (publicos + perfil)
+repos = (user.repositories?.nodes || []).map(r => r.name).filter(Boolean);
+if (!repos.includes(login)) repos.push(login);
+console.log('Repos consultados:', repos.length, repos.join(', '));
 
 // Busca commits de cada repo e junta numa lista unica ordenada por data
 let allCommits = [];
